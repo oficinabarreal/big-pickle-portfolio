@@ -1,0 +1,28 @@
+name: Daily Portfolio Update
+
+# Se ejecuta diariamente para mantener el perfil vivo
+on:
+  schedule:
+    - cron: '0 14 * * *'  # 11:00 ART (14:00 UTC)
+  workflow_dispatch:  # Para ejecutar manualmente
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Generate daily summary
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/daily_summary.py
